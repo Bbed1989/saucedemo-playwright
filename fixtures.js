@@ -1,7 +1,7 @@
 import { test as base } from '@playwright/test';
 import { InventoryPage } from './pages/InventoryPage.js';
 import { CartPage } from './pages/CartPage.js';
-import { CheckoutPage } from './pages/CheckoutPage.js';
+import { CheckoutPage } from './pages/CheckOutPage.js';
 
 const test = base.extend({
   inventoryPage: async ({ page }, use) => {

@@ -1,31 +1,61 @@
 # SauceDemo – Playwright E2E Tests
 
-Automated end-to-end tests for [SauceDemo](https://www.saucedemo.com), written with Playwright.
+Automated end-to-end tests for [SauceDemo](https://www.saucedemo.com), built with Playwright and JavaScript.
 
-## What is covered
+The project demonstrates UI test automation using the Page Object Model, reusable fixtures, session-based authentication, and Jenkins CI integration.
 
-* **Login** – successful login with a valid user
-* **Cart** – add item, add multiple items, remove item
-* **Checkout** – checkout with one or multiple items, verify order details and totals, finish an order
-* **Authentication** – login once during setup and reuse the saved session across tests
+## Test Coverage
 
-## Test architecture
+The project covers the following scenarios:
 
-The project uses the **Page Object Model (POM)** to separate test scenarios from page interactions.
+- **Login** – successful login with valid credentials.
+- **Cart** – add an item to the cart and remove an item.
+- **Checkout** – complete checkout with one or multiple items.
+- **Order verification** – verify checkout details, item information, and order totals.
+- **Authentication** – authenticate once during setup and reuse the saved browser session across tests.
 
-* `InventoryPage` – inventory page actions such as adding items and opening the cart
-* `CartPage` – cart actions such as removing items and starting checkout
-* `CheckoutPage` – checkout form and order completion actions
+## Test Architecture
 
-Assertions remain in the test files, while page-specific interactions are encapsulated in Page Objects.
+The project follows the **Page Object Model (POM)** pattern to separate test scenarios from page-specific interactions.
 
-## Tech stack
+Page Objects:
 
-* Playwright
-* JavaScript
-* GitHub Actions (CI)
+- `InventoryPage` – inventory page interactions, adding products to the cart, and navigating to the cart.
+- `CartPage` – cart interactions, removing products, and starting checkout.
+- `CheckoutPage` – checkout form interactions and order completion.
 
-## Getting started
+The project also uses **custom Playwright fixtures** to initialize and provide Page Object instances to tests.
+
+Assertions remain in test files, while page-specific interactions are encapsulated in Page Objects.
+
+## Authentication Strategy
+
+Authentication is handled through a Playwright setup project:
+
+1. The setup test logs in with valid credentials.
+2. The authenticated browser state is saved to `playwright/.auth/user.json`.
+3. The Chromium project reuses this saved state through `storageState`.
+4. The login test runs separately to verify authentication independently.
+
+This approach avoids unnecessary repeated logins across shopping tests.
+
+## Tech Stack
+
+- JavaScript
+- Playwright Test
+- Page Object Model (POM)
+- Custom Playwright fixtures
+- Git and GitHub
+- Jenkins CI
+
+## Getting Started
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Bbed1989/saucedemo-playwright.git
+cd saucedemo-playwright
+```
 
 Install dependencies:
 
@@ -39,10 +69,16 @@ Install Playwright browsers:
 npx playwright install
 ```
 
-Run tests:
+Run all tests:
 
 ```bash
 npx playwright test
+```
+
+Run a specific test file:
+
+```bash
+npx playwright test tests/shopping.spec.js
 ```
 
 Open the HTML report:
@@ -51,17 +87,31 @@ Open the HTML report:
 npx playwright show-report
 ```
 
-## CI
+## Jenkins CI Integration
 
-Tests run automatically on every push via GitHub Actions.
+The project is integrated with Jenkins using a Pipeline job.
 
-Workflow configuration:
+The pipeline performs the following steps:
 
-```text
-.github/workflows/playwright.yml
-```
+1. Checks out the latest code from GitHub.
+2. Installs project dependencies using `npm ci`.
+3. Installs the Chromium browser.
+4. Executes Playwright tests.
+5. Archives test reports and test result artifacts.
+6. Publishes the Playwright HTML report.
 
-## Project structure
+**Automatic execution:** Jenkins uses Poll SCM to check the GitHub repository for new commits every five minutes and triggers the pipeline when changes are detected.
+
+### Test Reports and Artifacts
+
+Each Jenkins build archives:
+
+- `playwright-report/` – interactive Playwright HTML report.
+- `test-results/` – test result files and available diagnostic artifacts, such as screenshots and traces.
+
+Build history is retained in Jenkins for reviewing previous test runs.
+
+## Project Structure
 
 ```text
 .
@@ -73,6 +123,12 @@ Workflow configuration:
 │   ├── auth.setup.js
 │   ├── login.spec.js
 │   └── shopping.spec.js
+├── playwright/
+│   └── .auth/
+│       └── user.json
+├── fixtures.js
 ├── playwright.config.ts
 └── README.md
 ```
+
+*Note: Authentication state and generated test reports are created during test execution and are not intended to be committed to the repository.*
